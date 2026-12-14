@@ -1,0 +1,38 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "Products Overview",
+      "transformation": {
+        "fields": [
+          "storeHost",
+          "deltaStatus",
+          "title",
+          "vendor",
+          "minPrice",
+          "previousPrice",
+          "priceChangePct",
+          "inStock",
+          "availableVariants",
+          "productUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "storeHost": { "label": "Store", "format": "text" },
+          "deltaStatus": { "label": "Delta", "format": "text" },
+          "title": { "label": "Product", "format": "text" },
+          "vendor": { "label": "Vendor", "format": "text" },
+          "minPrice": { "label": "Min Price", "format": "number" },
+          "previousPrice": { "label": "Prev Price", "format": "number" },
+          "priceChangePct": { "label": "Change %", "format": "number" },
+          "inStock": { "label": "In Stock", "format": "boolean" },
+          "availableVariants": { "label": "Avail Vars", "format": "number" },
+          "productUrl": { "label": "URL", "format": "link" }
+        }
+      }
+    }
+  }
+}

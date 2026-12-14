@@ -1,0 +1,105 @@
+{
+  "title": "Shopify Store Products & Price/Stock Delta Monitor Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "stores": {
+      "title": "Shopify Store URLs, Domains, or Collection URLs",
+      "type": "array",
+      "description": "List of public Shopify store domains, root URLs, or /collections/{handle} URLs.",
+      "editor": "stringList",
+      "prefill": [
+        "https://www.allbirds.com",
+        "https://colourpop.com"
+      ]
+    },
+    "keywords": {
+      "title": "Include Keywords",
+      "type": "array",
+      "description": "Keep only products matching at least one case-insensitive keyword in title, vendor, type, or tags.",
+      "editor": "stringList",
+      "default": []
+    },
+    "excludeKeywords": {
+      "title": "Exclude Keywords",
+      "type": "array",
+      "description": "Drop products matching any of these case-insensitive keywords.",
+      "editor": "stringList",
+      "default": []
+    },
+    "vendors": {
+      "title": "Filter by Vendors",
+      "type": "array",
+      "description": "Keep only products whose vendor matches one of these values.",
+      "editor": "stringList",
+      "default": []
+    },
+    "productTypes": {
+      "title": "Filter by Product Types",
+      "type": "array",
+      "description": "Keep only products whose productType matches one of these values.",
+      "editor": "stringList",
+      "default": []
+    },
+    "inStockOnly": {
+      "title": "In-Stock Only",
+      "type": "boolean",
+      "description": "Keep only products with at least one available variant.",
+      "default": false
+    },
+    "minPrice": {
+      "title": "Minimum Price",
+      "type": "number",
+      "description": "Keep products with minPrice >= minPrice.",
+      "default": 0,
+      "minimum": 0
+    },
+    "maxPrice": {
+      "title": "Maximum Price (0 = no cap)",
+      "type": "number",
+      "description": "Keep products with minPrice <= maxPrice (0 disables upper cap).",
+      "default": 0,
+      "minimum": 0
+    },
+    "deltaMode": {
+      "title": "Net-New Price & Stock Delta Mode",
+      "type": "boolean",
+      "description": "Persist price/stock snapshots in Named KV Store and output/bill only new launches, price drops/increases, restocks, or sell-outs.",
+      "default": false
+    },
+    "includeRemoved": {
+      "title": "Include Removed Products (Free in Delta Mode)",
+      "type": "boolean",
+      "description": "When Delta Mode is enabled, emit disappeared products with deltaStatus='removed' (unbilled).",
+      "default": false
+    },
+    "stateStoreName": {
+      "title": "Delta State Store Name",
+      "type": "string",
+      "description": "Named Apify Key-Value Store used to persist per-product price and stock state.",
+      "editor": "textfield",
+      "default": "shopify-price-stock-delta-state"
+    },
+    "maxPagesPerStore": {
+      "title": "Max Catalog Pages Per Store (250 products/page)",
+      "type": "integer",
+      "description": "Maximum /products.json?limit=250 pages to fetch per store.",
+      "default": 2,
+      "prefill": 1,
+      "minimum": 1,
+      "maximum": 40
+    },
+    "maxProductsPerStore": {
+      "title": "Max Products Per Store",
+      "type": "integer",
+      "description": "Maximum number of filtered products to output per store.",
+      "default": 50,
+      "prefill": 10,
+      "minimum": 1,
+      "maximum": 10000
+    }
+  },
+  "required": [
+    "stores"
+  ]
+}

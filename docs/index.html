@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Shopify Store Products Explorer &amp; Price/Stock Viewer (CSV / JSON)</title>
+  <meta name="description" content="Inspect live Shopify store product catalogs, variant prices, and stock availability via /products.json for free with zero login. Export clean CSV or JSON." />
+  <link rel="canonical" href="https://rcarloc.github.io/shopify-price-stock-delta-monitor/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Shopify Store Products Explorer",
+        "url": "https://rcarloc.github.io/shopify-price-stock-delta-monitor/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "description": "Free zero-login browser tool to inspect Shopify /products.json catalogs, prices, and stock and export CSV or JSON."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does this Shopify catalog viewer work without an API key?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Your browser reads public Shopify storefront /products.json feeds over CORS with zero login required." }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I automate daily competitor price-drop and restock Slack alerts?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Use our Apify Actor accommodating_fuel/shopify-price-stock-delta-monitor with deltaMode enabled and import the free n8n Slack workflow from GitHub." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg: #0b1120; --card: #111827; --border: #1f2937; --text: #f1f5f9; --muted: #94a3b8; --accent: #10b981; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 18px 48px; }
+    header h1 { margin: 0 0 8px; font-size: 1.75rem; }
+    header p { margin: 0 0 18px; color: var(--muted); }
+    .cta-bar { background: linear-gradient(135deg, #064e3b, #0f172a); border: 1px solid #059669; border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    .cta-bar strong { display: block; color: #ecfdf5; }
+    .cta-bar span { font-size: 0.9rem; color: #a7f3d0; }
+    .btn { background: var(--accent); color: #022c22; font-weight: 700; border: 0; border-radius: 8px; padding: 10px 16px; cursor: pointer; text-decoration: none; display: inline-block; font-size: 0.92rem; }
+    .btn.sec { background: #1e293b; color: var(--text); border: 1px solid #334155; font-weight: 600; }
+    .controls { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+    input[type="text"], input[type="number"] { background: #0f172a; color: var(--text); border: 1px solid #334155; border-radius: 8px; padding: 10px 12px; font-size: 0.95rem; }
+    #store-input { flex: 1 1 320px; }
+    #filter-q { flex: 1 1 200px; }
+    #max-price { width: 120px; }
+    .chip { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 999px; padding: 5px 11px; font-size: 0.82rem; cursor: pointer; }
+    .status-bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .status { font-size: 0.88rem; color: #34d399; }
+    .meta { color: var(--muted); font-size: 0.84rem; }
+    .grid { display: grid; gap: 10px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .badge { font-size: 0.76rem; font-weight: 700; color: #6ee7b7; text-transform: uppercase; }
+    .price { font-weight: 700; color: #f8fafc; }
+    .card h3 { margin: 0 0 6px; font-size: 1rem; }
+    .card h3 a { color: #f8fafc; text-decoration: none; }
+    .card h3 a:hover { color: #34d399; text-decoration: underline; }
+    .card-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .tag { padding: 2px 8px; border-radius: 6px; font-size: 0.76rem; }
+    .tag.ok { background: #064e3b; color: #6ee7b7; }
+    .tag.oos { background: #4c0519; color: #fda4af; }
+    .faq { margin-top: 32px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    footer { margin-top: 28px; border-top: 1px solid var(--border); padding-top: 16px; font-size: 0.86rem; color: var(--muted); }
+    footer a { color: #34d399; text-decoration: none; margin-right: 14px; }
+  </style>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "28a9e392ba214ce3b0c98f9e4c1db54a"}'></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Free Shopify Store Products Explorer &amp; Price Viewer</h1>
+      <p>Inspect live Shopify store product prices, vendors, and variant availability from public <code>/products.json</code> feeds — zero login, instant CSV/JSON export.</p>
+    </header>
+
+    <div class="cta-bar">
+      <div>
+        <strong>Track competitor price drops, restocks &amp; new launches daily on Slack?</strong>
+        <span>Our Apify Delta Monitor checks stores on a schedule and bills only changed/new products ($0.50 / 1,000, $0 start fee).</span>
+      </div>
+      <div>
+        <a class="btn" href="https://apify.com/accommodating_fuel/shopify-price-stock-delta-monitor" target="_blank" rel="noopener">Run Delta Actor on Apify</a>
+        <a class="btn sec" href="https://github.com/rcarloc/shopify-price-stock-delta-monitor/blob/main/n8n/shopify-price-drop-slack-alert.json" target="_blank" rel="noopener">n8n Template</a>
+      </div>
+    </div>
+
+    <section class="controls">
+      <div class="row">
+        <input id="store-input" type="text" value="https://www.allbirds.com" placeholder="Shopify store domain, URL, or /collections/... URL" />
+        <button id="fetch-btn" class="btn" type="button">Fetch Catalog</button>
+      </div>
+      <div class="row">
+        <button class="chip" type="button" data-example="https://www.allbirds.com">Allbirds</button>
+        <button class="chip" type="button" data-example="https://colourpop.com">ColourPop</button>
+      </div>
+      <div class="row" style="margin-top: 10px;">
+        <input id="filter-q" type="text" placeholder="Filter by title, vendor, or type..." />
+        <input id="max-price" type="number" min="0" step="1" placeholder="Max $" />
+        <label style="font-size:0.9rem; display:flex; align-items:center; gap:6px;"><input id="stock-only" type="checkbox" /> In stock only</label>
+        <button class="btn sec" id="dl-csv" type="button">Export CSV</button>
+        <button class="btn sec" id="dl-json" type="button">Export JSON</button>
+      </div>
+    </section>
+
+    <div class="status-bar">
+      <div id="status" class="status">Ready.</div>
+      <div id="result-count" class="meta"></div>
+    </div>
+    <main id="products-list" class="grid"></main>
+
+    <section class="faq">
+      <h2>FAQ</h2>
+      <p><strong>How do I monitor price drops and restocks automatically?</strong> Run <a href="https://apify.com/accommodating_fuel/shopify-price-stock-delta-monitor" target="_blank" rel="noopener" style="color:#34d399;">accommodating_fuel/shopify-price-stock-delta-monitor</a> with <code>deltaMode: true</code> so scheduled runs detect <code>price_drop</code>, <code>price_increase</code>, <code>restocked</code>, and <code>out_of_stock</code> events automatically.</p>
+    </section>
+
+    <footer>
+      <strong>More Zero-Login Tools:</strong>
+      <a href="https://rcarloc.github.io/appstore-reviews-delta-monitor/">App Store Reviews Explorer</a>
+      <a href="https://rcarloc.github.io/ats-jobs-delta-scraper/">ATS Career Jobs Explorer</a>
+      <a href="https://rcarloc.github.io/gpsr-label-generator/">EU GPSR Label Generator</a>
+      <a href="https://rcarloc.github.io/histdiff-ledger-v02/">HistDiff Wayback Diff</a>
+      <a href="https://github.com/rcarloc/shopify-price-stock-delta-monitor">GitHub Source</a>
+    </footer>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>

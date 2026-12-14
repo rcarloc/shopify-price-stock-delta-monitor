@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rcarloc.github.io/shopify-price-stock-delta-monitor/sitemap.xml

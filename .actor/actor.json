@@ -1,0 +1,15 @@
+{
+  "actorSpecification": 1,
+  "name": "shopify-price-stock-delta-monitor",
+  "title": "Shopify Store Products & Price/Stock Delta Monitor",
+  "description": "Scrape Shopify store catalogs via public /products.json feeds with zero auth or proxies. Detect new launches, price drops, price increases, restocks, and sell-outs with zero duplicate billing.",
+  "version": "0.1",
+  "dockerfile": "../Dockerfile",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "readme": "../README.md",
+  "defaultMemoryMbytes": 512
+}

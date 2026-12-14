@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Shopify Price & Stock Delta Output",
+  "properties": {
+    "overview": {
+      "type": "string",
+      "title": "Products Overview",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    }
+  }
+}

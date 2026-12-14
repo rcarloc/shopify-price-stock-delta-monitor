@@ -1,0 +1,67 @@
+{
+  "name": "Shopify Price Drops & Restocks to Slack Alert (Delta Mode)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "hours", "hoursInterval": 24 }]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/accommodating_fuel~shopify-price-stock-delta-monitor/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [{ "name": "token", "value": "={{ $env.APIFY_TOKEN }}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"stores\": [\"https://www.allbirds.com\", \"https://colourpop.com\"],\n  \"deltaMode\": true,\n  \"includeRemoved\": false,\n  \"stateStoreName\": \"shopify-price-stock-delta-state\",\n  \"maxPagesPerStore\": 2,\n  \"maxProductsPerStore\": 100\n}",
+        "options": {}
+      },
+      "id": "apify-run-sync",
+      "name": "Fetch Shopify Price & Stock Deltas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [{ "value1": "={{ $json.productKey }}", "operation": "isNotEmpty" }]
+        }
+      },
+      "id": "filter-non-empty",
+      "name": "Only If Changes Exist",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": { "__rl": true, "value": "shopify-price-alerts", "mode": "name" },
+        "text": "=*[{{ $json.deltaStatus.toUpperCase() }}] {{ $json.storeHost }} — {{ $json.title }}*\nPrice: ${{ $json.minPrice }} (was ${{ $json.previousPrice ?? 'n/a' }}, {{ $json.priceChangePct ?? 0 }}%) · In Stock: {{ $json.inStock }}\n<{{ $json.productUrl }}|View Product>"
+      },
+      "id": "slack-notify",
+      "name": "Post Shopify Delta to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [940, 280]
+    }
+  ],
+  "connections": {
+    "Daily Schedule": { "main": [[{ "node": "Fetch Shopify Price & Stock Deltas", "type": "main", "index": 0 }]] },
+    "Fetch Shopify Price & Stock Deltas": { "main": [[{ "node": "Only If Changes Exist", "type": "main", "index": 0 }]] },
+    "Only If Changes Exist": { "main": [[{ "node": "Post Shopify Delta to Slack", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}
