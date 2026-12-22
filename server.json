@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.rcarloc/shopify-price-stock-delta-monitor",
+  "title": "Shopify Price Drop & Restock Monitor (Apify MCP)",
+  "description": "Track Shopify /products.json catalogs, price drops, restocks & out-of-stock deltas via Apify MCP.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/rcarloc/shopify-price-stock-delta-monitor",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com/?tools=accommodating_fuel/shopify-price-stock-delta-monitor"
+    }
+  ]
+}
